@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PhraseFinder — 로그인 시안</title>
+<style>
+  :root {
+    --pf-bg: #ffffff;
+    --pf-band: #f5f6f7;
+    --pf-ink: #101418;
+    --pf-ink-2: #79828a;
+    --pf-ink-3: #b6bdc3;
+    --pf-line: #edeff1;
+    --pf-point: #ff3d77;
+    --pf-point-deep: #e02561;
+    --pf-point-soft: #ffe9f0;
+    --pf-radius-s: 11px;
+    --pf-radius-m: 14px;
+    --pf-radius-l: 18px;
+    --pf-radius-xl: 22px;
+    --pf-shadow-card: 0 1px 2px rgba(16,20,24,.04), 0 12px 32px -18px rgba(16,20,24,.12);
+    --pf-font-sans: -apple-system, "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 64px;
+    background: #eceef0; color: var(--pf-ink);
+    font-family: var(--pf-font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .page-head { max-width: 1180px; margin: 0 auto 28px; }
+  .page-head h1 { margin: 0 0 6px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+  .page-head p { margin: 0; color: #6b747c; font-size: 13.5px; }
+  .grid {
+    max-width: 1180px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 26px;
+  }
+  .frame { display: grid; gap: 10px; }
+  .frame > figcaption { display: flex; align-items: baseline; gap: 8px; padding-left: 4px; }
+  .frame b { font-size: 13.5px; font-weight: 800; }
+  .frame span { color: #7b848c; font-size: 12px; }
+  .phone {
+    background: var(--pf-bg); border-radius: 26px; overflow: hidden;
+    box-shadow: 0 2px 4px rgba(16,20,24,.05), 0 22px 48px -26px rgba(16,20,24,.3);
+    min-height: 620px; display: flex; flex-direction: column;
+  }
+
+  /* top bar */
+  .top {
+    display: flex; align-items: center; gap: 10px;
+    padding: 15px 18px; border-bottom: 1px solid var(--pf-line);
+  }
+  .brand { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 14.5px; }
+  .brand i {
+    display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px;
+    background: var(--pf-point); color: #fff; font-style: normal; font-size: 12px; font-weight: 800;
+  }
+  .top-right { margin-left: auto; color: var(--pf-ink-2); font-size: 12.5px; font-weight: 650; }
+
+  .body { flex: 1; padding: 26px 22px; display: grid; gap: 16px; align-content: start; }
+  .body.center { align-content: center; }
+
+  h2.title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.35; }
+  h2.title em { color: var(--pf-point-deep); font-style: normal; }
+  p.sub { margin: 0; color: var(--pf-ink-2); font-size: 13.5px; line-height: 1.6; }
+
+  label.field { display: grid; gap: 6px; }
+  label.field > span { font-size: 12px; font-weight: 750; color: var(--pf-ink-2); }
+  .input {
+    min-height: 46px; padding: 0 14px; display: flex; align-items: center;
+    border: 1px solid var(--pf-line); border-radius: var(--pf-radius-m);
+    background: var(--pf-bg); font-size: 14.5px; color: var(--pf-ink);
+  }
+  .input.ph { color: var(--pf-ink-3); }
+  .input.focus { border-color: var(--pf-point); box-shadow: 0 0 0 3px var(--pf-point-soft); }
+  .input.code { font-weight: 800; letter-spacing: .12em; }
+  .hint { font-size: 11.5px; color: var(--pf-ink-3); }
+  .err { font-size: 12.5px; font-weight: 650; color: var(--pf-point-deep); }
+
+  .btn {
+    min-height: 48px; display: grid; place-items: center; border-radius: var(--pf-radius-m);
+    font-size: 15px; font-weight: 750; cursor: pointer; border: 1px solid transparent;
+  }
+  .btn.primary { background: var(--pf-point); color: #fff; }
+  .btn.ghost { background: var(--pf-bg); border-color: var(--pf-line); color: var(--pf-ink); }
+  .btn.small { min-height: 34px; font-size: 12.5px; padding: 0 12px; border-radius: 10px; }
+
+  .switch { text-align: center; font-size: 13px; color: var(--pf-ink-2); }
+  .switch b { color: var(--pf-point-deep); font-weight: 750; cursor: pointer; }
+
+  .guestline {
+    text-align: center; font-size: 12.5px; color: var(--pf-ink-3);
+    padding-top: 4px; border-top: 1px solid var(--pf-line); margin-top: 2px;
+  }
+
+  /* lock / expired card */
+  .lockcard {
+    display: grid; gap: 10px; justify-items: center; text-align: center;
+    padding: 34px 22px; background: var(--pf-band); border-radius: var(--pf-radius-l);
+    border: 1px solid var(--pf-line);
+  }
+  .lockicon {
+    display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+    background: var(--pf-point-soft); color: var(--pf-point-deep); font-size: 22px;
+  }
+  .lockcard h3 { margin: 2px 0 0; font-size: 17px; font-weight: 800; }
+  .lockcard p { margin: 0; color: var(--pf-ink-2); font-size: 13.5px; line-height: 1.55; }
+  .keepnote {
+    margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--pf-bg);
+    border: 1px solid var(--pf-line); font-size: 12.5px; color: var(--pf-ink-2); line-height: 1.5;
+  }
+  .keepnote b { color: var(--pf-ink); }
+
+  /* account */
+  .acct-head { display: flex; align-items: center; gap: 13px; }
+  .avatar {
+    display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%;
+    background: var(--pf-point-soft); color: var(--pf-point-deep); font-size: 19px; font-weight: 800;
+  }
+  .acct-head strong { display: block; font-size: 17px; font-weight: 800; }
+  .acct-head span { color: var(--pf-ink-2); font-size: 12.5px; }
+  .rows { display: grid; gap: 1px; background: var(--pf-line); border-radius: var(--pf-radius-m); overflow: hidden; border: 1px solid var(--pf-line); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px; background: var(--pf-bg); font-size: 13.5px; }
+  .row span { color: var(--pf-ink-2); }
+  .row b { font-weight: 750; }
+  .pill { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+  .pill.ok { background: var(--pf-point-soft); color: var(--pf-point-deep); }
+  .pill.warn { background: #fff3e0; color: #b26a00; }
+  .pill.off { background: var(--pf-band); color: var(--pf-ink-2); }
+  .stat-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .stat {
+    padding: 13px 10px; border-radius: var(--pf-radius-m); background: var(--pf-band); text-align: center;
+  }
+  .stat b { display: block; font-size: 19px; font-weight: 800; }
+  .stat span { font-size: 11.5px; color: var(--pf-ink-2); }
+
+  /* teacher */
+  .tabs { display: flex; gap: 6px; }
+  .tab { padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--pf-band); color: var(--pf-ink-2); }
+  .tab.on { background: var(--pf-ink); color: #fff; }
+  .student {
+    display: flex; align-items: center; gap: 11px; padding: 11px 12px;
+    border: 1px solid var(--pf-line); border-radius: var(--pf-radius-m); background: var(--pf-bg);
+  }
+  .sm-avatar {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--pf-band); color: var(--pf-ink-2); font-size: 13px; font-weight: 800; flex: none;
+  }
+  .student .who { flex: 1; min-width: 0; }
+  .student .who b { display: block; font-size: 13.5px; font-weight: 750; }
+  .student .who span { font-size: 11.5px; color: var(--pf-ink-2); }
+  .codecard {
+    padding: 13px 14px; border: 1px dashed var(--pf-point); border-radius: var(--pf-radius-m);
+    background: var(--pf-point-soft); display: grid; gap: 3px;
+  }
+  .codecard b { font-size: 17px; font-weight: 800; letter-spacing: .1em; color: var(--pf-point-deep); }
+  .codecard span { font-size: 12px; color: #a3436c; }
+
+  /* tabbar */
+  .tabbar {
+    display: grid; grid-template-columns: repeat(5,1fr); gap: 2px;
+    padding: 8px 6px 12px; border-top: 1px solid var(--pf-line); background: rgba(255,255,255,.96);
+  }
+  .tabbar div { display: grid; justify-items: center; gap: 3px; font-size: 10.5px; color: var(--pf-ink-3); }
+  .tabbar div.on { color: var(--pf-point); font-weight: 750; }
+  .tabbar em { font-style: normal; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>로그인 · 계정 화면 시안</h1>
+  <p>기존 학습 화면과 같은 디자인 언어(흰 시트 · 핑크 포인트 · 하단 탭바)를 그대로 씁니다. 실제 토큰(<code>tokens.css</code>) 값만 사용했습니다.</p>
+</div>
+
+<div class="grid">
+
+  <!-- 1. 로그인 -->
+  <figure class="frame">
+    <figcaption><b>1 · 로그인</b><span>기존 회원</span></figcaption>
+    <div class="phone">
+      <div class="top"><div class="brand"><i>P</i>PhraseFinder</div></div>
+      <div class="body center">
+        <h2 class="title">다시 만나서<br>반가워요 👋</h2>
+        <p class="sub">로그인하면 저장한 장면과 단어장이<br>어느 기기에서든 그대로 이어집니다.</p>
+        <label class="field" style="margin-top:6px">
+          <span>아이디</span>
+          <div class="input focus">minsu</div>
+        </label>
+        <label class="field">
+          <span>비밀번호</span>
+          <div class="input ph">••••••••</div>
+        </label>
+        <div class="btn primary" style="margin-top:6px">로그인</div>
+        <div class="switch">처음이신가요? <b>초대코드로 시작하기</b></div>
+        <div class="guestline">코드가 없어도 <b style="color:var(--pf-ink-2)">2개 장면</b>은 그냥 볼 수 있어요</div>
+      </div>
+    </div>
+  </figure>
+
+  <!-- 2. 가입 -->
+  <figure class="frame">
+    <figcaption><b>2 · 초대코드 가입</b><span>선생님께 받은 코드 입력</span></figcaption>
+    <div class="phone">
+      <div class="top">
+        <div class="brand"><i>P</i>PhraseFinder</div>
+        <div class="top-right">로그인</div>
+      </div>
+      <div class="body">
+        <h2 class="title">초대코드로<br><em>시작하기</em></h2>
+        <p class="sub">선생님께 받은 코드를 입력해주세요.</p>
+        <label class="field">
+          <span>초대코드</span>
+          <div class="input code focus">BOM2026</div>
+          <div class="hint">2026 봄 성인반 · 8주 이용</div>
+        </label>
+        <label class="field">
+          <span>아이디</span>
+          <div class="input">minsu</div>
+          <div class="hint">영문·숫자 3~32자</div>
+        </label>
+        <label class="field">
+          <span>비밀번호</span>
+          <div class="input ph">8자 이상</div>
+        </label>
+        <label class="field">
+          <span>이름</span>
+          <div class="input">김민수</div>
+        </label>
+        <div class="btn primary" style="margin-top:4px">가입하고 시작하기</div>
+      </div>
+    </div>
+  </figure>
+
+  <!-- 3. 잠금/만료 -->
+  <figure class="frame">
+    <figcaption><b>3 · 장면 잠금 · 기간 만료</b><span>3번째 장면부터 · 만료 후</span></figcaption>
+    <div class="phone">
+      <div class="top">
+        <div class="brand"><i>P</i>PhraseFinder</div>
+        <div class="top-right">김민수</div>
+      </div>
+      <div class="body" style="gap:22px">
+        <div class="lockcard">
+          <div class="lockicon">🔒</div>
+          <h3>무료로 2개 장면까지 볼 수 있어요</h3>
+          <p>로그인하면 모든 장면을 볼 수 있어요.</p>
+          <div class="btn primary" style="width:100%;margin-top:6px">로그인 / 코드로 시작</div>
+        </div>
+
+        <div class="lockcard" style="background:#fff8f0;border-color:#ffe0bd">
+          <div class="lockicon" style="background:#fff3e0;color:#b26a00">⏳</div>
+          <h3>이용 기간이 끝났어요</h3>
+          <p>2026년 10월 14일에 만료되었습니다.<br>선생님께 연장을 요청해주세요.</p>
+          <div class="keepnote">
+            저장한 <b>장면 12개</b>와 <b>단어 87개</b>는<br>그대로 보관돼 있어요. 연장하면 바로 이어집니다.
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div><em>⌂</em>홈</div><div><em>⌕</em>검색</div><div class="on"><em>▷</em>학습</div>
+        <div><em>▤</em>단어장</div><div><em>🔖</em>보관함</div>
+      </div>
+    </div>
+  </figure>
+
+  <!-- 4. 내 계정 -->
+  <figure class="frame">
+    <figcaption><b>4 · 내 계정</b><span>홈 우상단에서 진입</span></figcaption>
+    <div class="phone">
+      <div class="top"><div class="brand"><i>P</i>PhraseFinder</div><div class="top-right">✕</div></div>
+      <div class="body">
+        <div class="acct-head">
+          <div class="avatar">김</div>
+          <div><strong>김민수</strong><span>@minsu</span></div>
+        </div>
+        <div class="stat-3">
+          <div class="stat"><b>12</b><span>저장 장면</span></div>
+          <div class="stat"><b>87</b><span>내 단어</span></div>
+          <div class="stat"><b>5</b><span>오늘 복습</span></div>
+        </div>
+        <div class="rows">
+          <div class="row"><span>이용 상태</span><span class="pill ok">이용 중</span></div>
+          <div class="row"><span>이용 기한</span><b>2026. 10. 14. 까지</b></div>
+          <div class="row"><span>남은 기간</span><b>56일</b></div>
+          <div class="row"><span>수강반</span><b>2026 봄 성인반</b></div>
+        </div>
+        <div class="btn ghost">비밀번호 변경</div>
+        <div class="btn ghost" style="color:var(--pf-ink-2)">로그아웃</div>
+        <p class="sub" style="font-size:12px;text-align:center">
+          기간이 끝나도 저장한 장면과 단어장은 지워지지 않아요.
+        </p>
+      </div>
+    </div>
+  </figure>
+
+  <!-- 5. 선생님 관리 -->
+  <figure class="frame">
+    <figcaption><b>5 · 선생님 관리</b><span>선생님 계정만 보임</span></figcaption>
+    <div class="phone">
+      <div class="top"><div class="brand"><i>P</i>PhraseFinder</div><div class="top-right">선생님</div></div>
+      <div class="body">
+        <div class="tabs"><div class="tab on">학생 8</div><div class="tab">초대코드 2</div></div>
+
+        <div class="student">
+          <div class="sm-avatar">김</div>
+          <div class="who"><b>김민수</b><span>단어 87 · 어제 학습 · 56일 남음</span></div>
+          <div class="btn ghost small">연장</div>
+        </div>
+        <div class="student">
+          <div class="sm-avatar">이</div>
+          <div class="who"><b>이서연</b><span>단어 142 · 오늘 학습 · 40일 남음</span></div>
+          <div class="btn ghost small">연장</div>
+        </div>
+        <div class="student" style="background:#fffaf5;border-color:#ffe0bd">
+          <div class="sm-avatar" style="background:#fff3e0;color:#b26a00">박</div>
+          <div class="who"><b>박준호</b><span>단어 31 · 12일 전 학습 · <b style="color:#b26a00">만료됨</b></span></div>
+          <div class="btn primary small">연장</div>
+        </div>
+
+        <div style="margin-top:6px;font-size:12.5px;font-weight:800;color:var(--pf-ink-2)">사용 중인 초대코드</div>
+        <div class="codecard">
+          <b>BOM2026</b>
+          <span>2026 봄 성인반 · 8명/10명 사용 · 8주 부여</span>
+        </div>
+        <div class="btn ghost">+ 새 코드 만들기</div>
+      </div>
+    </div>
+  </figure>
+
+</div>
+</body>
+</html>
