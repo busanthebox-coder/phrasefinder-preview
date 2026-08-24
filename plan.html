@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한입 비디오 계획</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap">
+
+<style>
+  :root {
+    --ground: #f6f7f4;
+    --surface: #fdfdfb;
+    --ink: #171b1e;
+    --ink-2: #4a5257;
+    --ink-3: #848d91;
+    --line: #dfe3dc;
+    --line-2: #c9cfc6;
+    --accent: #274a78;
+    --accent-soft: #e6ecf4;
+    --good: #3d7350;
+    --good-soft: #e4eee7;
+    --warn: #96682a;
+    --warn-soft: #f3ebdd;
+    --bad: #9c3a35;
+    --bad-soft: #f4e5e3;
+
+    --measure: 68ch;
+    --rail: 4.75rem;
+    --gap: 1.6rem;
+
+    --f-display: "Gowun Batang", "Nanum Myeongjo", Georgia, serif;
+    --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --f-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #14171a;
+      --surface: #1b1f22;
+      --ink: #e9ebe6;
+      --ink-2: #b0b7b6;
+      --ink-3: #7f8886;
+      --line: #2b3135;
+      --line-2: #3d4448;
+      --accent: #8fb0dc;
+      --accent-soft: #1e2a3a;
+      --good: #7fb894;
+      --good-soft: #1b2a21;
+      --warn: #d0a465;
+      --warn-soft: #2c2418;
+      --bad: #d98a84;
+      --bad-soft: #2e1e1d;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #14171a;
+    --surface: #1b1f22;
+    --ink: #e9ebe6;
+    --ink-2: #b0b7b6;
+    --ink-3: #7f8886;
+    --line: #2b3135;
+    --line-2: #3d4448;
+    --accent: #8fb0dc;
+    --accent-soft: #1e2a3a;
+    --good: #7fb894;
+    --good-soft: #1b2a21;
+    --warn: #d0a465;
+    --warn-soft: #2c2418;
+    --bad: #d98a84;
+    --bad-soft: #2e1e1d;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 16.5px;
+    line-height: 1.75;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+    padding: 0 1.25rem 6rem;
+  }
+
+  .wrap {
+    max-width: calc(var(--measure) + var(--rail) + var(--gap));
+    margin: 0 auto;
+  }
+
+  .masthead { padding: 4.5rem 0 0; }
+  .kicker {
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    color: var(--ink-3);
+    margin: 0 0 1.1rem;
+  }
+  .masthead h1 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(2.3rem, 6vw, 3.4rem);
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0 0 1rem;
+  }
+  .standfirst {
+    font-size: 1.08rem;
+    color: var(--ink-2);
+    max-width: 52ch;
+    margin: 0 0 2.4rem;
+  }
+
+  /* ---- 요약 패널 ---- */
+
+  .summary {
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--line-2);
+    padding: 1.6rem 0 1.8rem;
+    margin-bottom: 0.6rem;
+  }
+  .summary h2 {
+    font-family: var(--f-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    color: var(--ink-3);
+    margin: 0 0 1.2rem;
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1.4rem;
+    margin-bottom: 1.6rem;
+  }
+  .stat .n {
+    font-family: var(--f-mono);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    display: block;
+  }
+  .stat .n.alarm { color: var(--bad); }
+  .stat .lbl {
+    font-size: 13px;
+    color: var(--ink-3);
+    line-height: 1.45;
+    display: block;
+    margin-top: 0.3rem;
+  }
+  .summary p { margin: 0 0 0.85rem; }
+  .summary p:last-child { margin-bottom: 0; }
+
+  .howto {
+    margin: 1.6rem 0 0;
+    padding: 0.9rem 1.05rem;
+    background: var(--accent-soft);
+    color: var(--ink-2);
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .howto b { color: var(--ink); font-weight: 600; }
+  .howto code {
+    font-family: var(--f-mono);
+    font-size: 0.9em;
+    color: var(--accent);
+    font-weight: 600;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  section { padding-top: 3.4rem; }
+
+  .sec-head {
+    display: grid;
+    grid-template-columns: var(--rail) 1fr;
+    gap: var(--gap);
+    align-items: baseline;
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid var(--line-2);
+    margin-bottom: 0.6rem;
+  }
+  .sec-num {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    text-align: right;
+  }
+  .sec-head h2 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: 1.72rem;
+    line-height: 1.3;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .sec-head p {
+    grid-column: 2;
+    margin: 0.5rem 0 0;
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: var(--rail) 1fr;
+    gap: var(--gap);
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .item:last-child { border-bottom: none; }
+
+  .id {
+    font-family: var(--f-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    text-align: right;
+    padding-top: 0.28rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .body > :first-child { margin-top: 0; }
+  .body > :last-child { margin-bottom: 0; }
+
+  .item h3 {
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin: 0 0 0.5rem;
+    text-wrap: balance;
+  }
+  .item p { margin: 0 0 0.75rem; }
+  .item p:last-child { margin-bottom: 0; }
+
+  ul, ol { margin: 0 0 0.85rem; padding-left: 1.15rem; }
+  li { margin-bottom: 0.4rem; }
+  li:last-child { margin-bottom: 0; }
+
+  strong { font-weight: 600; }
+  em { font-style: normal; color: var(--ink-3); }
+
+  code {
+    font-family: var(--f-mono);
+    font-size: 0.875em;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 0.08em 0.36em;
+    border-radius: 2px;
+  }
+
+  .note {
+    font-size: 14.5px;
+    color: var(--ink-2);
+    border-left: 2px solid var(--line-2);
+    padding-left: 0.95rem;
+    margin: 0.85rem 0;
+  }
+
+  .scroll { overflow-x: auto; margin: 0.9rem 0; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.55rem 0.85rem 0.55rem 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    font-weight: 600;
+    font-size: 12.5px;
+    letter-spacing: 0.045em;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--line-2);
+    white-space: nowrap;
+  }
+  td.num, th.num {
+    font-family: var(--f-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .chip {
+    display: inline-block;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 0.12em 0.5em;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .chip-a { background: var(--good-soft); color: var(--good); }
+  .chip-b { background: var(--accent-soft); color: var(--accent); }
+  .chip-c { background: var(--warn-soft); color: var(--warn); }
+  .chip-r { background: var(--bad-soft); color: var(--bad); }
+
+  .ms-tag {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    color: var(--ink-3);
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+  .ms-tag.crit { color: var(--bad); }
+
+  .decision .body {
+    border-top: 2px solid var(--accent);
+    padding-top: 0.9rem;
+  }
+  .decision h3 {
+    font-family: var(--f-display);
+    font-size: 1.24rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  pre.diagram {
+    font-family: var(--f-mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    margin: 0.9rem 0;
+    color: var(--ink-2);
+  }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-2);
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 640px) {
+    :root { --rail: 0rem; --gap: 0rem; }
+    body { font-size: 16px; padding: 0 1rem 4rem; }
+    .item, .sec-head { grid-template-columns: 1fr; gap: 0; }
+    .id, .sec-num { text-align: left; padding-top: 0; margin-bottom: 0.35rem; }
+    .sec-head p { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="kicker">계획서 · 2026-08-23 · 승인 대기</p>
+    <h1>한입 비디오</h1>
+    <p class="standfirst">한국어 표현을 검색하면 그 말이 실제로 나오는 한국 유튜브 장면이 영어 자막과 함께 재생된다. 원문은 한국어, 번역은 영어 — 지금 영어 앱과 방향이 반대다.</p>
+  </header>
+
+  <div class="summary">
+    <h2>한 장 요약</h2>
+
+    <div class="stat-row">
+      <div class="stat">
+        <span class="n">37</span>
+        <span class="lbl">실제로 자막을 뜯어본 영상</span>
+      </div>
+      <div class="stat">
+        <span class="n alarm">2</span>
+        <span class="lbl">그중 학습자에게 내보낼 수 있는 영상</span>
+      </div>
+      <div class="stat">
+        <span class="n alarm">66×</span>
+        <span class="lbl">한국어 검색어 하나로 갈리는 결과 수</span>
+      </div>
+      <div class="stat">
+        <span class="n">72</span>
+        <span class="lbl">그대로 넘어오는 한입 챕터</span>
+      </div>
+    </div>
+
+    <p><strong>만드는 것</strong> — PhraseFinder 엔진(React + Hono + SQLite) 위에 한국어 코퍼스를 얹고, 한입의 72챕터를 콘텐츠로 넣는다. 껍데기는 PhraseFinder, 알맹이는 한입.</p>
+    <p><strong>가장 큰 위험 둘</strong> — ① FTS5가 한국어 활용형을 못 잡는다(M0에서 판가름). ② 한국어로 말하면서 사람 자막까지 있는 채널이 드물다(M1·M2).</p>
+    <p><strong>다음 할 일</strong> — M0. 세바시 자막 10~20편으로 벤치마크 코퍼스를 만들고 토큰화 3안을 실측한다.</p>
+
+    <div class="howto">
+      <b>고칠 곳은 번호로 불러주세요.</b> 항목마다 왼쪽에 주소가 붙어 있습니다 — <code>G-3 바꿔</code>, <code>C-4 에서 예능 빼</code>, <code>M4 를 M2 앞으로</code> 같은 식이면 그 항목만 고치겠습니다.
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">S</div>
+      <div>
+        <h2>정해진 것</h2>
+        <p>여기까지는 합의됐습니다. 뒤집고 싶으시면 번호로 말씀해 주세요.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">S-1</div>
+      <div class="body">
+        <h3>껍데기는 PhraseFinder</h3>
+        <p>한입 UI는 넘어오지 않습니다. 이미 만들어 승인하신 Cake·RedKiwi 학습 화면 문법, 포인트 핑크 <code>#ff3d77</code>, 5탭 셸, 회원·초대코드, SM-2 복습, 서버 동기화, 선생님 화면을 그대로 씁니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">S-2</div>
+      <div class="body">
+        <h3>코퍼스는 한국어로 말하는 영상만</h3>
+        <p>자막이 아무리 좋아도 영어로 말하면 탈락입니다. 기존 채널 리스트는 이 관문에서 거의 전부 걸립니다(F-2).</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">S-3</div>
+      <div class="body">
+        <h3>영어 번역은 우리가 만든다</h3>
+        <p>유튜브의 사람 영어 자막을 기다리지 않습니다. 실측 37편 중 한국어 발화이면서 사람 영어 자막이 있는 영상은 <strong>0편</strong>이었습니다. 이미 있는 <code>translate-api</code> 파이프라인을 방향만 바꿔 씁니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">S-4</div>
+      <div class="body">
+        <h3>한국어 원문은 사람 자막 우선, ASR은 검사 후 허용</h3>
+        <p>기계번역(<code>tlang</code>)은 예외 없이 배제합니다. 음성인식(ASR)은 채널 단위로 샘플을 눈으로 보고 허용 여부를 정합니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">S-5</div>
+      <div class="body">
+        <h3>단어장은 영어판 방식 그대로</h3>
+        <p>새로 만들지 않습니다 — 플래시카드 · 퀴즈 · 상태 배지, SM-2 스케줄, 서버 동기화, 그리고 핵심 고리인 <strong>「복습 단어 → 그 단어가 나오는 실제 장면」</strong>.</p>
+        <p class="note">영어판에서 이 경로에 <strong>데이터 파괴 버그가 세 번</strong> 났습니다(빈 배열 push로 서버 데이터 삭제 · 계정 간 유출 · 복습 스케줄 리셋). 회귀 테스트를 함께 가져옵니다. 다시 발명하면 같은 버그를 다시 만듭니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">S-6</div>
+      <div class="body">
+        <h3>교재는 선생님 자료</h3>
+        <p>서울대 한국어 교재는 쓰지 않습니다. 한입의 72챕터가 원본이고, 새 자료도 같은 형식으로 넣습니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">S-7</div>
+      <div class="body">
+        <h3>저작권 — 임베드만, 공식 채널만</h3>
+        <p>유튜브 플레이어를 임베드할 뿐 영상을 재호스팅하지 않습니다. 영어 앱과 같은 자세입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">F</div>
+      <div>
+        <h2>실측</h2>
+        <p>추측이 아니라 돌려본 쿼리와 프로브 결과입니다. 위 결정이 전부 여기서 나왔습니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">F-1</div>
+      <div class="body">
+        <h3>자막 진짜 판별자는 트랙 이름이 아니라 URL 파라미터다</h3>
+        <p>기존 <code>isTranslatedTrack</code>의 <code>/translat|번역/</code> 정규식은 한 영상의 <strong>158개 트랙 중 0개</strong>를 잡았습니다. 트랙 이름은 전부 그냥 <code>"Korean"</code>, <code>"English"</code>입니다.</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>트랙</th><th>URL 파라미터</th><th>정체</th></tr></thead>
+            <tbody>
+              <tr><td><code>subtitles.ko</code></td><td class="num">lang=ko</td><td>사람이 올린 자막</td></tr>
+              <tr><td><code>automatic_captions["ko-orig"]</code></td><td class="num">lang=ko, kind=asr</td><td>음성인식 원본</td></tr>
+              <tr><td><code>automatic_captions.en</code></td><td class="num">lang=ko, <strong>tlang=en</strong></td><td>ASR→기계번역</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">함정 — <code>caps=asr</code>은 <strong>사람이 만든 자막에도 붙습니다.</strong> 쓸 수 있는 신호는 <code>kind=asr</code>과 <code>tlang</code> 둘뿐입니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">F-2</div>
+      <div class="body">
+        <h3>37편을 뜯어봤고, 쓸 수 있는 건 2편이었다</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>채널</th><th class="num">표본</th><th class="num">한국어 발화</th><th class="num">사람 KO</th><th class="num">사람 EN</th><th>판정</th></tr></thead>
+            <tbody>
+              <tr><td>세바시</td><td class="num">3</td><td class="num">100%</td><td class="num">67%</td><td class="num">0%</td><td><span class="chip chip-b">B</span> 2편 확보</td></tr>
+              <tr><td>침착맨</td><td class="num">3</td><td class="num">100%</td><td class="num">0%</td><td class="num">0%</td><td><span class="chip chip-c">C</span> ASR만</td></tr>
+              <tr><td>슈카월드</td><td class="num">3</td><td class="num">100%</td><td class="num">0%</td><td class="num">0%</td><td><span class="chip chip-c">C</span> ASR만</td></tr>
+              <tr><td>TABLO</td><td class="num">6</td><td class="num">0%</td><td class="num">83%</td><td class="num">50%</td><td><span class="chip chip-r">REJECT</span></td></tr>
+              <tr><td>영국남자</td><td class="num">6</td><td class="num">17%</td><td class="num">0%</td><td class="num">0%</td><td><span class="chip chip-r">REJECT</span></td></tr>
+              <tr><td>First We Feast</td><td class="num">6</td><td class="num">0%</td><td class="num">0%</td><td class="num">33%</td><td><span class="chip chip-r">REJECT</span></td></tr>
+              <tr><td>TalkToMeInKorean</td><td class="num">3</td><td class="num">0%</td><td class="num">33%</td><td class="num">100%</td><td><span class="chip chip-r">REJECT</span></td></tr>
+              <tr><td>문명특급 · EO</td><td class="num">4</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="chip chip-r">REJECT</span></td></tr>
+              <tr><td>MMTG 외 3</td><td class="num">3</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="chip chip-r">REJECT</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>세 가지가 확인됐습니다.</p>
+        <ul>
+          <li><strong>사람 영어 자막은 0편.</strong> 한국어 발화 영상 중 사람 영어 자막을 가진 것이 하나도 없었습니다 — S-3의 근거입니다.</li>
+          <li><strong>번인 자막이 흔합니다.</strong> 영국남자는 <code>subtitles</code>가 완전히 비어 있습니다. 자막을 영상 화면에 태워 넣기 때문입니다.</li>
+          <li><strong>TABLO가 아프게 걸립니다.</strong> 자막만 보면 전체 177채널에서 최고입니다(사람 KO 83% · 사람 EN 50% · 6편 중 3편이 둘 다). 유일한 <span class="chip chip-a">A</span>등급 후보였는데 <strong>6편 전부 영어 발화</strong>입니다.</li>
+        </ul>
+        <p class="note">TABLO를 살릴 길이 하나 있습니다 — <strong>듣기를 뺀 읽기·어휘 전용 모드</strong>. 한국어 자막이 사람이 쓴 것이라 문장 품질이 최상이고 이미 39,429블록이 색인돼 있습니다. 별개 제품 결정이라 이번 계획엔 넣지 않았습니다. 원하시면 <code>D-4</code>로 올리겠습니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">F-3</div>
+      <div class="body">
+        <h3>기존 채널 리스트에는 한국어 발화가 없다</h3>
+        <p>177채널에서 사람 한국어 자막 + 사람 영어 자막을 둘 다 가진 곳은 8곳(TED-Ed · Mark Rober · Kurzgesagt · Drew Binsky 등)이고, <strong>전부 영어 발화</strong>입니다. DB 전체 2,646편 중 한국어 발화(<code>ko-orig</code>)는 <strong>1편</strong>뿐입니다.</p>
+        <p class="note">「Korean-friendly」 태그 13개도 확인했는데 실제로는 <strong>한국인 게스트가 나오는 영미권 매체</strong>(Vanity Fair · TIME · W Magazine)였습니다. 게다가 이 태그는 <code>scenes.ts</code>의 어떤 규칙에도 없어 <strong>분류에 아무 영향이 없습니다</strong>.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">F-4</div>
+      <div class="body">
+        <h3>게이트가 피해야 할 함정 세 개</h3>
+        <ul>
+          <li><strong>Shorts가 표본을 오염시킨다.</strong> 문명특급은 <code>/videos</code> 상위가 Shorts라 <code>duration=0, lang=null</code>로 잡혔습니다. 롱폼만 표본으로 씁니다.</li>
+          <li><strong>핸들이 다른 채널을 가리킨다.</strong> <code>@eostudio</code>는 EO가 아니라 우즈베크어 축구 채널이었습니다. 신원 확인이 먼저입니다.</li>
+          <li><strong>일시 실패가 뭉쳐서 온다.</strong> 7편이 연속 실패한 뒤 스스로 복구됐습니다. 실패를 영구 판정으로 굳히지 말고 재시도 큐에 넣어야 합니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">F-5</div>
+      <div class="body">
+        <h3>코드 실태 — 「통계용」은 절반만 맞다</h3>
+        <ul>
+          <li><code>video_subtitle_tracks</code> — <strong>읽는 코드가 저장소 전체에 0곳</strong>. 112,538행이 쌓인 데드 데이터라 스키마를 바꿔도 회귀 리스크가 없습니다.</li>
+          <li><code>video_subtitle_availability</code> — <strong>실제 필터로 동작 중</strong>. <code>sync:korean-captions</code>가 기본값으로 참조합니다. 여기는 조심해야 합니다.</li>
+          <li>인벤토리 커버리지는 2,646편 중 <strong>762편(29%)</strong>.</li>
+          <li>번역 파이프라인은 이미 완비돼 있고, 현재 DB 번역의 <strong>14%(187,573블록)</strong>가 이미 직접 번역한 것입니다.</li>
+        </ul>
+        <p class="note">현재 DB의 결함 — 사람이 쓴 자막(<em>「레딧에 안 들어간 지 좀 됐잖아요」</em>)과 기계번역체(<em>「당신이 무엇을 잘못하고 있는지 알려드리기 위해서입니다」</em>)가 <strong>같은 <code>youtube-ko-caption</code> 라벨</strong>을 답니다. 출처가 소실돼 있습니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">F-6</div>
+      <div class="body">
+        <h3>검색이 진짜 문제다</h3>
+        <p>FTS5가 <code>unicode61</code>이라 한글은 <strong>어절 통째로 토큰 하나</strong>가 되고, <code>toFtsQuery</code>가 prefix <code>*</code>를 안 붙입니다. 번역 20만 행으로 실측:</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>쿼리</th><th class="num">현재 방식</th><th class="num">trigram</th></tr></thead>
+            <tbody>
+              <tr><td><code>"생각"</code></td><td class="num">241</td><td class="num">0</td></tr>
+              <tr><td><code>"생각"*</code></td><td class="num"><strong>15,896</strong></td><td class="num">0</td></tr>
+              <tr><td><code>"재미있"</code></td><td class="num">0</td><td class="num">282</td></tr>
+              <tr><td><code>"먹었"</code></td><td class="num">3</td><td class="num">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><code>*</code>를 붙여도 어절 앞쪽만 잡아 용언 활용(<code>먹다 → 먹었어요</code>)은 불가능합니다. trigram은 substring이 되지만 <strong>3자 미만 쿼리가 전부 0건</strong>이라 2음절 한국어 검색어에 못 씁니다. SQLite 3.51.3에 ICU 토크나이저는 없습니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">F-7</div>
+      <div class="body">
+        <h3>한입 자산 규모</h3>
+        <p>컴파일러 주석이 설계 의도를 명시합니다 — <em>「여기서 새로 쓰는 것은 없다. 모든 카드는 챕터 데이터에 이미 있는 문장의 재배열이거나 클로즈다.」</em> 즉 <strong>원본은 챕터 JSON 72개</strong>이고 바이트 696개 · 카드 3,348장은 전부 파생물입니다. <strong>JSON 72개만 옮기면 전부 옮긴 것</strong>입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">G</div>
+      <div>
+        <h2>자막 품질 게이트</h2>
+        <p>채널 후보를 넣으면 등급이 나오고, 기준 미달이면 아예 수집하지 않습니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">G-1</div>
+      <div class="body">
+        <h3>판정기 교체</h3>
+        <pre class="diagram">tlang 있음            →  machine_translated   (예외 없음. 학습자 노출 금지)
+kind=asr, tlang 없음  →  asr                  (음성인식 원본)
+둘 다 없음             →  human                (사람이 올린 자막)</pre>
+        <p><code>hasManualKorean</code> 같은 한국어 전용 플래그는 <strong>언어별 맵</strong>으로 중립화합니다. 그래야 영어 앱과 한국어 앱이 같은 코드를 씁니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">G-2</div>
+      <div class="body">
+        <h3>영상 4등급</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>등급</th><th>조건</th><th>처리</th></tr></thead>
+            <tbody>
+              <tr><td><span class="chip chip-a">A</span></td><td>한국어 발화 + 사람 KO + 사람 EN</td><td>즉시 채택 <em>(실측 0편)</em></td></tr>
+              <tr><td><span class="chip chip-b">B</span></td><td>한국어 발화 + 사람 KO</td><td><strong>주력.</strong> 우리가 EN 번역</td></tr>
+              <tr><td><span class="chip chip-c">C</span></td><td>한국어 발화 + ASR KO</td><td>샘플 검사 통과 시 채택</td></tr>
+              <tr><td><span class="chip chip-r">REJECT</span></td><td>한국어 발화 아님 · Shorts · 신원 불일치</td><td>수집 안 함</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">G-3</div>
+      <div class="body">
+        <h3>채널 등급 기준</h3>
+        <p>채널 등급 = 롱폼 <strong>20편 표본</strong>의 B·C 비율.</p>
+        <ul>
+          <li><strong>B+C ≥ 70%</strong> — 자동 채택</li>
+          <li><strong>40~70%</strong> — 사람 검수 후 결정</li>
+          <li><strong>&lt; 40%</strong> — 자동 탈락</li>
+        </ul>
+        <p class="note">숫자는 제안입니다. 파일럿 결과를 보고 조정하는 게 맞습니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">G-4</div>
+      <div class="body">
+        <h3>기계가 판정 못 하는 것 — 검수 리포트</h3>
+        <p>ASR 품질과 「사람이 달았지만 번역이 엉망인 경우」는 눈으로 봐야 합니다.</p>
+        <ul>
+          <li>채널당 <strong>무작위 6구간 × 30초</strong>, 한국어 원문 + 유튜브 타임스탬프 링크</li>
+          <li>자동 계산 적신호 — 문장부호 비율(ASR은 0에 가까움), 평균 어절 길이, 반복 구간 비율, 숫자·영문 혼입률</li>
+          <li>버튼은 <strong>채택 / 반려 / 보류</strong> 세 개. 결정이 <code>data/ko-channels.json</code>에 기록됩니다</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">G-5</div>
+      <div class="body">
+        <h3>손대야 할 코드 지점</h3>
+        <ul>
+          <li><code>availability.ts</code> — 판정기 교체 + 언어 중립화</li>
+          <li><code>video_subtitle_tracks</code> — <code>is_machine_translated</code> · <code>is_asr</code> · <code>spoken_language</code> 컬럼 추가</li>
+          <li><code>collect-videos</code> — 게이트 결과를 수집 경로에 연결 <em>(지금은 피드백되지 않음)</em></li>
+          <li>실패 재시도 큐 <em>(F-4)</em></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">C</div>
+      <div>
+        <h2>채널 발굴</h2>
+        <p>기존 리스트는 코퍼스에서 빠집니다(F-3). 한국어로 말하는 채널을 새로 찾습니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">C-1</div>
+      <div class="body">
+        <h3>재미가 1순위, 자막은 게이트</h3>
+        <p><strong>재미있고 학습자가 실제로 볼 콘텐츠를 먼저 고르고, 게이트로 자막을 거릅니다.</strong> 자막 좋은 채널부터 고르면 강연·공공기관만 남고, 그건 학습자가 안 봅니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">C-2</div>
+      <div class="body">
+        <h3>사람 자막을 달 「이유」가 있는 채널을 노린다</h3>
+        <ul>
+          <li><strong>접근성 채널</strong> — 농인·청각장애인 대상이거나 배리어프리를 표방하면 사람 자막이 사실상 100%입니다.</li>
+          <li><strong>해외 시청자를 노리는 채널</strong> — K-콘텐츠 수출을 의식하는 곳은 영어 자막까지 답니다.</li>
+          <li><strong>공공기관 채널</strong> — 자막 의무가 있어 비율이 높습니다. 다만 재미가 없어 후순위입니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">C-3</div>
+      <div class="body">
+        <h3>강연·교양은 최후순위</h3>
+        <p>세바시는 프로브에서 <span class="chip chip-b">B</span>등급(사람 KO 67%)으로 가장 좋은 숫자를 냈지만 <strong>재미가 떨어집니다.</strong> 콘텐츠는 좋으니 결국 쓰긴 쓰되 맨 뒤에 둡니다.</p>
+        <p class="note">예외 — M0의 <strong>벤치마크 코퍼스</strong>는 세바시에서 받습니다. 학습자에게 보여줄 게 아니라 기계가 읽을 표본이라 재미는 상관없고, 이미 등급이 확인됐습니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">C-4</div>
+      <div class="body">
+        <h3>후보 목록 — 재미 순</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="num">순위</th><th>종류</th><th>채널 후보</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td>인터뷰 · 토크쇼</td><td>핑계고(뜬뜬) · 살롱드립(테오) · 짠한형 신동엽 · 요정재형 · 유 퀴즈(tvN 공식) · 문명특급 <em>(롱폼만)</em></td></tr>
+              <tr><td class="num">2</td><td>일상 브이로그</td><td>하개월 <em>(접근성 — 기대 최상)</em> · 수빙수tv · 근황올림픽</td></tr>
+              <tr><td class="num">3</td><td>드라마 · 예능 클립</td><td>공식 채널만 — SBS Ent · MBCentertainment · tvN D ENT · JTBC Ent</td></tr>
+              <tr><td class="num">4</td><td>강연 · 교양 <em>(최후순위)</em></td><td>세바시 <em>(B등급 실측)</em> · KTV · 국립국어원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>여기가 가장 고치실 만한 항목입니다.</strong> 학원에서 학생들이 실제로 반응하는 채널을 알려주시면 1순위로 올리겠습니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">C-5</div>
+      <div class="body">
+        <h3>예능 클립 리스크</h3>
+        <p>예능 자막은 대개 <strong>화면에 태워 넣은 그래픽</strong>이라 timed text가 없습니다. 영국남자와 같은 실패 유형이라 게이트에서 상당수 탈락할 것으로 봅니다. 넣되 기대치는 낮게 잡는 게 맞습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">A</div>
+      <div>
+        <h2>앱 구조</h2>
+        <p>PhraseFinder를 껍데기로 쓰고, 한입은 콘텐츠로 넘어옵니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">A-1</div>
+      <div class="body">
+        <h3>배치</h3>
+        <pre class="diagram">한국어 앱  =  PhraseFinder 코드베이스 (React + Hono)
+              +  한국어 코퍼스 DB          ← 새로 수집
+              +  한입 콘텐츠 임포트         ← 챕터 JSON 72개
+              +  한국어 토크나이저          ← M0에서 결정
+
+배포        기존 Oracle + Docker + Caddy 에 두 번째 컨테이너
+            PHRASEFINDER_DB 만 바꿔 같은 이미지 재사용</pre>
+        <p>서버가 이미 env로 완전히 외부화돼 있어(<code>PHRASEFINDER_DB</code> · <code>PHRASEFINDER_READ_ONLY</code> · <code>PHRASEFINDER_ALLOWED_ORIGINS</code>) 두 번째 인스턴스 비용이 낮습니다.</p>
+        <p class="note">영어 앱과 한국어 앱을 <strong>한 코드베이스 · 두 DB</strong>로 갈지 저장소를 갈라 포크할지는 M3에서 정합니다. 한 코드베이스가 유지보수는 싸지만 언어별 분기가 코드에 퍼집니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">A-2</div>
+      <div class="body">
+        <h3>한입 콘텐츠가 앉을 자리</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>한입 자산</th><th class="num">규모</th><th>PhraseFinder에서의 자리</th></tr></thead>
+            <tbody>
+              <tr><td>단어 <code>extendedVocabulary</code></td><td class="num">1,188</td><td>단어장 · 뜻 카드 <em>(Oxford3000 자리)</em></td></tr>
+              <tr><td>문법노트 <code>grammarNotes</code></td><td class="num">271</td><td>표현 뜻 사전 <em>(구동사 513 자리)</em></td></tr>
+              <tr><td>대화 <code>extendedDialogue</code></td><td class="num">459줄</td><td>교재 탭 · 예문</td></tr>
+              <tr><td>연습 <code>inlineExercises</code></td><td class="num">730</td><td>퀴즈</td></tr>
+              <tr><td>단어장 뉘앙스 레이어</td><td class="num">803</td><td>단어 상세</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note"><strong>안 옮겨도 되는 것</strong> — <code>culturalNote</code> · <code>summaryCard</code> · <code>writingTask</code>는 한입 앱에서도 어디서도 읽히지 않습니다. 부모 코스에서 복사된 잔재입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">M</div>
+      <div>
+        <h2>마일스톤</h2>
+        <p>순서를 바꾸거나 빼실 것이 있으면 번호로 지목해 주세요.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">M0</div>
+      <div class="body">
+        <span class="ms-tag crit">성패 지점</span>
+        <h3>검색 토큰화 벤치마크</h3>
+        <p>먼저 <strong>벤치마크 코퍼스를 조달</strong>합니다 — 세바시 등 B등급 확인 영상 10~20편의 사람 한국어 자막. 현재 DB의 한국어는 대부분 기계번역체라 그대로 재면 결과가 왜곡됩니다.</p>
+        <p>그 위에 3안을 구현해 실측합니다. 네이티브 의존성 없음이 원칙입니다(Docker 제약).</p>
+        <ul>
+          <li>① 순수 JS 형태소 근사 — 어미 · 조사 사전 + 규칙</li>
+          <li>② 음절 n-gram</li>
+          <li>③ 자모 n-gram</li>
+        </ul>
+        <p>지표는 <strong>활용형 재현율 · 오탐률 · 인덱스 크기 · 쿼리 지연</strong>. 표로 보여드리고 하나를 고릅니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">M1</div>
+      <div class="body">
+        <h3>채널 채택 게이트</h3>
+        <p>G-1 ~ G-5 구현. 판정기 교체, 한국어 발화 1차 관문, Shorts · 신원 필터, 재시도 큐, 등급 산출, 검수 리포트, <code>collect-videos</code> 연결.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">M2</div>
+      <div class="body">
+        <h3>채널 확정 · 파일럿 수집</h3>
+        <p>C-4 후보에 게이트 실행 → 등급표 + 샘플 리포트 제출 → <strong>승인 후</strong> 파일럿 3~5채널 색인. 여기서 처음으로 진짜 한국어 코퍼스가 생깁니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">M3</div>
+      <div class="body">
+        <h3>한국어 검색 서버</h3>
+        <p>스키마 리네임, 토크나이저 적용, 검색어 확장 신규 구현(용언 활용 + 조사), 짧은 캡션 강등 규칙 재정의, 단어 토크나이저 한국어화. 한 코드베이스로 갈지 포크할지도 여기서 결정.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">M4</div>
+      <div class="body">
+        <h3>영어 번역 생산</h3>
+        <p>기존 <code>translate-api</code> 파이프라인을 ko→en 방향으로 전환. 품질 게이트 포함.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">M5</div>
+      <div class="body">
+        <h3>한입 콘텐츠 임포트 · 한국어 단어장</h3>
+        <p>A-2의 임포터를 만들고 단어장을 한국어로 돌립니다. 영어 자산(Oxford3000 · 구동사 513)이 한입 자산으로 교체되는 지점입니다.</p>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="id">M6</div>
+      <div class="body">
+        <h3>배포</h3>
+        <p>두 번째 컨테이너 + 서브도메인, <code>prepare-deploy-db.mjs</code>로 WAL 해제, 회원 DB 볼륨.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-num">D</div>
+      <div>
+        <h2>남은 결정</h2>
+        <p>이 셋만 정해지면 M0에 착수합니다.</p>
+      </div>
+    </div>
+
+    <div class="item decision">
+      <div class="id">D-1</div>
+      <div class="body">
+        <h3>이 마일스톤 순서로 갈까요?</h3>
+        <p>M0을 맨 앞에 두는 것 — 여기서 결과가 나쁘면 M3의 검색 설계가 통째로 바뀝니다. M0은 세바시 자막 10~20편만 있으면 되니 M1·M2를 기다릴 필요가 없습니다.</p>
+      </div>
+    </div>
+
+    <div class="item decision">
+      <div class="id">D-2</div>
+      <div class="body">
+        <h3>한입 콘텐츠를 어디까지 옮길까요?</h3>
+        <p>A-2 표 전부인지, 아니면 <strong>단어장과 문법노트만</strong> 먼저 옮기고 챕터 구조는 나중에 볼지. 후자가 M5를 크게 줄입니다.</p>
+      </div>
+    </div>
+
+    <div class="item decision">
+      <div class="id">D-3</div>
+      <div class="body">
+        <h3>C-4 채널 목록에서 더하거나 뺄 것이 있나요?</h3>
+        <p>학원에서 학생들이 실제로 반응하는 채널을 알려주시면 그쪽을 1순위로 올리겠습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    한입 비디오 계획서 · 2026-08-23 · 승인 전 코드 작성 없음
+  </footer>
+
+</div>
+
+</body>
+</html>
